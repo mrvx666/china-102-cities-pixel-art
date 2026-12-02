@@ -109,7 +109,7 @@
         const img = document.createElement('img');
         img.className = 'webp-img';
         img.loading = 'lazy';
-        img.src = 'webp/' + c.webp;
+        img.src = 'webp/' + encodeURIComponent(c.webp);
         img.alt = c.city + ' · ' + c.landmark;
         media.appendChild(img);
       }
@@ -137,7 +137,7 @@
     if (mode === 'code') {
       const fxArg = modalEffect && modalEffect !== modalCity.effect ? ", { effect: '" + modalEffect + "' }" : '';
       elModalSnippet.textContent =
-        "// 16-bit 动态代码画调用示例（只需引入 data.all.js + player.js，或单城 by-city/" + modalCity.id + ".json）\n" +
+        "// 16-bit 动态代码画调用示例（只需引入 data.all.js + player.js，或单城 by-city/" + modalCity.code16bit + "）\n" +
         "const player = China102Pixel.createPlayer();\n" +
         "player.loadPack(window.CHINA_102_PIXEL_PACK);\n" +
         "player.play(document.getElementById('canvas'), '" + modalCity.id + "'" + fxArg + ");";
@@ -181,7 +181,7 @@
       player.stop(elModalCanvas);
       elModalCanvas.classList.add('hidden');
       elModalImg.classList.remove('hidden');
-      elModalImg.src = 'webp/' + city.webp;
+      elModalImg.src = 'webp/' + encodeURIComponent(city.webp);
       elModalImg.alt = city.city + ' · ' + city.landmark;
     }
     renderModalEffects();
