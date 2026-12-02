@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国 102 城 16-bit 地标像素画图鉴 · China 102 Cities Pixel Art</title>
+  <link rel="stylesheet" href="gallery.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge">102 Cities · 34 Provinces · Dual-Format Open Asset Pack</div>
+      <h1>中国 102 城 16-bit 地标像素画图鉴</h1>
+      <p class="subtitle">覆盖全国 34 个省级行政区的风格统一地标像素画，同时提供 <strong>480×270 高清 WebP</strong> 与 <strong>192×108 纯代码动态像素画</strong>，可直接用于 H5、小工具、天气卡片与独立游戏。</p>
+      <div class="toolbar">
+        <div class="mode-switch" role="group" aria-label="渲染模式">
+          <button id="btn-mode-code" class="mode-btn active" type="button">16-bit 动态代码画</button>
+          <button id="btn-mode-webp" class="mode-btn" type="button">480×270 高清 WebP</button>
+        </div>
+        <input id="search-input" class="search-input" type="search" placeholder="搜索城市、省份、地标或编号 (如 泉州 / c001)..." />
+      </div>
+      <div id="region-bar" class="region-bar"></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="stats-row">
+      <span id="count-label">共 102 座城市</span>
+      <span class="tip">点击任意卡片可放大预览并查看调用代码</span>
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="关闭">✕</button>
+      <div class="modal-media-wrap">
+        <canvas id="modal-canvas" class="pixel-canvas" width="192" height="108"></canvas>
+        <img id="modal-img" class="webp-img hidden" alt="" />
+      </div>
+      <div class="modal-body">
+        <div class="modal-head">
+          <div>
+            <h2 id="modal-title"></h2>
+            <p id="modal-landmark"></p>
+          </div>
+          <span id="modal-id" class="id-pill"></span>
+        </div>
+        <div class="effect-bar" id="modal-effects"></div>
+        <pre id="modal-snippet" class="snippet"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/cities.js"></script>
+  <script src="code16bit/data.all.js"></script>
+  <script src="code16bit/player.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>

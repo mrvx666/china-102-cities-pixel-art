@@ -1,0 +1,24 @@
+{
+  "name": "china-102-cities-pixel-art",
+  "version": "1.0.0",
+  "description": "102 Chinese cities 16-bit landmark pixel art asset library (480x270 HD WebP + 192x108 animated RLE code-art).",
+  "main": "code16bit/player.js",
+  "files": [
+    "data",
+    "webp",
+    "code16bit",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "pixel-art",
+    "16-bit",
+    "china",
+    "cities",
+    "landmarks",
+    "webp",
+    "canvas",
+    "assets"
+  ],
+  "license": "MIT AND CC-BY-4.0"
+}
