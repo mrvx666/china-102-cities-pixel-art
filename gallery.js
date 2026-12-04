@@ -11,6 +11,7 @@
   const EFFECT_LABELS = Object.assign({ none: '静态无动效' }, pack.effectLabels || {});
 
   let mode = 'code'; // 'code' | 'webp'
+  let modalMode = 'code';
   let activeRegion = '全部';
   let query = '';
   let modalCity = null;
@@ -33,6 +34,9 @@
   const elModalId = document.getElementById('modal-id');
   const elModalEffects = document.getElementById('modal-effects');
   const elModalSnippet = document.getElementById('modal-snippet');
+  const elModalBtnCode = document.getElementById('modal-btn-code');
+  const elModalBtnWebp = document.getElementById('modal-btn-webp');
+  const elModalRawLink = document.getElementById('modal-raw-link');
 
   const observer = typeof IntersectionObserver !== 'undefined'
     ? new IntersectionObserver(function (entries) {
@@ -47,6 +51,27 @@
         });
       }, { rootMargin: '120px' })
     : null;
+
+  function syncUrlParams(cityId, activeMode) {
+    try {
+      const url = new URL(window.location.href);
+      if (cityId) {
+        url.searchParams.set('city', cityId);
+        url.searchParams.set('mode', activeMode || 'code');
+      } else {
+        url.searchParams.delete('city');
+        url.searchParams.delete('effect');
+        if (activeMode === 'webp') url.searchParams.set('mode', 'webp');
+        else url.searchParams.delete('mode');
+      }
+      window.history.replaceState(null, '', url.toString());
+    } catch (_) {}
+  }
+
+  function updateGlobalModeButtons() {
+    btnCode.classList.toggle('active', mode === 'code');
+    btnWebp.classList.toggle('active', mode === 'webp');
+  }
 
   function renderRegions() {
     elRegionBar.innerHTML = '';
@@ -90,7 +115,7 @@
     list.forEach(function (c) {
       const card = document.createElement('article');
       card.className = 'card';
-      card.addEventListener('click', function () { openModal(c); });
+      card.addEventListener('click', function () { openModal(c, mode); });
 
       const media = document.createElement('div');
       media.className = 'media-box';
@@ -134,10 +159,10 @@
 
   function updateModalSnippet() {
     if (!modalCity) return;
-    if (mode === 'code') {
+    if (modalMode === 'code') {
       const fxArg = modalEffect && modalEffect !== modalCity.effect ? ", { effect: '" + modalEffect + "' }" : '';
       elModalSnippet.textContent =
-        "// 16-bit 动态代码画调用示例（只需引入 data.all.js + player.js，或单城 by-city/" + modalCity.code16bit + "）\n" +
+        "// 16-bit 动态代码画调用示例（整包 data.all.js + player.js，或单城 by-city/" + modalCity.code16bit + "）\n" +
         "const player = China102Pixel.createPlayer();\n" +
         "player.loadPack(window.CHINA_102_PIXEL_PACK);\n" +
         "player.play(document.getElementById('canvas'), '" + modalCity.id + "'" + fxArg + ");";
@@ -150,7 +175,7 @@
 
   function renderModalEffects() {
     elModalEffects.innerHTML = '';
-    if (mode !== 'code') return;
+    if (modalMode !== 'code') return;
     EFFECT_LIST.forEach(function (fx) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -166,26 +191,39 @@
     });
   }
 
-  function openModal(city) {
-    modalCity = city;
-    modalEffect = city.effect || 'clouds';
-    elModalTitle.textContent = city.city + ' · ' + city.provName;
-    elModalLandmark.textContent = city.landmark + '（' + city.region + ' · ' + city.code + '）';
-    elModalId.textContent = city.id;
+  function renderModalMedia() {
+    if (!modalCity) return;
+    elModalBtnCode.classList.toggle('active', modalMode === 'code');
+    elModalBtnWebp.classList.toggle('active', modalMode === 'webp');
 
-    if (mode === 'code') {
+    if (modalMode === 'code') {
       elModalCanvas.classList.remove('hidden');
       elModalImg.classList.add('hidden');
-      player.play(elModalCanvas, city.id, { effect: modalEffect });
+      player.play(elModalCanvas, modalCity.id, { effect: modalEffect });
+      elModalRawLink.href = 'code16bit/by-city/' + encodeURIComponent(modalCity.code16bit);
+      elModalRawLink.textContent = '查看 16-bit JSON 原文件 ↗';
     } else {
       player.stop(elModalCanvas);
       elModalCanvas.classList.add('hidden');
       elModalImg.classList.remove('hidden');
-      elModalImg.src = 'webp/' + encodeURIComponent(city.webp);
-      elModalImg.alt = city.city + ' · ' + city.landmark;
+      elModalImg.src = 'webp/' + encodeURIComponent(modalCity.webp);
+      elModalImg.alt = modalCity.city + ' · ' + modalCity.landmark;
+      elModalRawLink.href = 'webp/' + encodeURIComponent(modalCity.webp);
+      elModalRawLink.textContent = '查看 WebP 原图 ↗';
     }
     renderModalEffects();
     updateModalSnippet();
+    syncUrlParams(modalCity.id, modalMode);
+  }
+
+  function openModal(city, targetMode, effectOverride) {
+    modalCity = city;
+    modalMode = targetMode === 'webp' ? 'webp' : 'code';
+    modalEffect = (effectOverride && EFFECT_LIST.includes(effectOverride)) ? effectOverride : (city.effect || 'clouds');
+    elModalTitle.textContent = city.city + ' · ' + city.provName;
+    elModalLandmark.textContent = city.landmark + '（' + city.region + ' · ' + city.code + '）';
+    elModalId.textContent = city.id;
+    renderModalMedia();
     elModal.classList.remove('hidden');
   }
 
@@ -193,21 +231,32 @@
     player.stop(elModalCanvas);
     elModal.classList.add('hidden');
     modalCity = null;
+    syncUrlParams(null, mode);
   }
 
   btnCode.addEventListener('click', function () {
     if (mode === 'code') return;
     mode = 'code';
-    btnCode.classList.add('active');
-    btnWebp.classList.remove('active');
+    updateGlobalModeButtons();
+    syncUrlParams(modalCity ? modalCity.id : null, mode);
     renderGrid();
   });
   btnWebp.addEventListener('click', function () {
     if (mode === 'webp') return;
     mode = 'webp';
-    btnWebp.classList.add('active');
-    btnCode.classList.remove('active');
+    updateGlobalModeButtons();
+    syncUrlParams(modalCity ? modalCity.id : null, mode);
     renderGrid();
+  });
+  elModalBtnCode.addEventListener('click', function () {
+    if (modalMode === 'code') return;
+    modalMode = 'code';
+    renderModalMedia();
+  });
+  elModalBtnWebp.addEventListener('click', function () {
+    if (modalMode === 'webp') return;
+    modalMode = 'webp';
+    renderModalMedia();
   });
   elSearch.addEventListener('input', function () {
     query = elSearch.value;
@@ -222,6 +271,25 @@
     player.setPaused(document.hidden);
   });
 
+  // Read initial URL params (?city=c001&mode=webp|code&effect=...)
+  let initCityId = null;
+  let initEffect = null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const pMode = (params.get('mode') || '').toLowerCase();
+    if (pMode === 'webp' || pMode === 'code') mode = pMode;
+    initCityId = (params.get('city') || '').trim().toLowerCase();
+    initEffect = (params.get('effect') || '').trim().toLowerCase();
+  } catch (_) {}
+
+  updateGlobalModeButtons();
   renderRegions();
   renderGrid();
+
+  if (initCityId) {
+    const found = cities.find(function (c) {
+      return c.id.toLowerCase() === initCityId || c.city.toLowerCase() === initCityId;
+    });
+    if (found) openModal(found, mode, initEffect);
+  }
 })();

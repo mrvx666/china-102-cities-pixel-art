@@ -17,7 +17,7 @@
           <button id="btn-mode-code" class="mode-btn active" type="button">16-bit 动态代码画</button>
           <button id="btn-mode-webp" class="mode-btn" type="button">480×270 高清 WebP</button>
         </div>
-        <input id="search-input" class="search-input" type="search" placeholder="搜索城市、省份、地标或编号 (如 泉州 / c001)..." />
+        <input id="search-input" class="search-input" type="search" placeholder="搜索城市、省份、地标或编号 (如 锦州 / c001)..." />
       </div>
       <div id="region-bar" class="region-bar"></div>
     </div>
@@ -26,7 +26,7 @@
   <main class="main">
     <div class="stats-row">
       <span id="count-label">共 102 座城市</span>
-      <span class="tip">点击任意卡片可放大预览并查看调用代码</span>
+      <span class="tip">点击任意卡片可放大预览、切换动静态模式并复制调用代码</span>
     </div>
     <div id="grid" class="grid"></div>
   </main>
@@ -46,6 +46,13 @@
             <p id="modal-landmark"></p>
           </div>
           <span id="modal-id" class="id-pill"></span>
+        </div>
+        <div class="modal-actions">
+          <div class="mode-switch mode-switch-sm" role="group" aria-label="弹窗模式切换">
+            <button id="modal-btn-code" class="mode-btn active" type="button">16-bit 动态</button>
+            <button id="modal-btn-webp" class="mode-btn" type="button">480×270 WebP</button>
+          </div>
+          <a id="modal-raw-link" class="raw-link" target="_blank" rel="noopener noreferrer">查看原始文件 ↗</a>
         </div>
         <div class="effect-bar" id="modal-effects"></div>
         <pre id="modal-snippet" class="snippet"></pre>
