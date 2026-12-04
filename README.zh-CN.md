@@ -9,7 +9,7 @@
 1. **高清静态图包（`webp/`）**：102 张 `480×270` WebP 图片，文件按 `编号_城市_景点.webp` 命名（如 `c001_锦州_笔架山天桥.webp`），平均单张仅 ~23 KB，总计约 2.3 MB。
 2. **16-bit 动态代码画包（`code16bit/`）**：102 城 `192×108` 48 色索引调色板 + RLE 无损像素流，附带 9 种轻度环境微动效（飘雪、极光、飞瀑、蓝眼泪、流雾、秋叶、夜景、流沙、浮云飞鸟），零外链、纯离线运行。
 
-> **在线动态图鉴预览（GitHub Pages）**：[https://mrvx666.github.io/china-102-cities-pixel-art/](https://mrvx666.github.io/china-102-cities-pixel-art/)（支持 `?city=c001&mode=code` 或 `?city=c001&mode=webp` 直达任意城市画面；也可下载后双击根目录 `index.html` 离线浏览）
+> **在线动态图鉴预览（GitHub Pages）**：[https://mrvx666.github.io/china-102-cities-pixel-art/](https://mrvx666.github.io/china-102-cities-pixel-art/)（支持 `?city=c001&mode=code` 或 `?city=c001&mode=webp` 直达任意城市画面，也可下载后双击根目录 `index.html` 离线浏览）
 
 ## 目录结构
 
